@@ -8,8 +8,8 @@
  * Security rules this file follows everywhere:
  *   - Every string from the server is untrusted. It reaches the DOM only through
  *     textContent / createTextNode / setAttribute on non-URL attributes.
- *   - innerHTML is used for exactly one thing: static SVG markup authored in this
- *     file (icons and crew art), never interpolated with server data.
+ *   - Static SVG markup authored in this file (icons and crew art) is parsed as
+ *     image/svg+xml through DOMParser, never interpolated with server data.
  *   - href is only ever set from safeUrl(), which accepts http: and https: only.
  *   - No inline styles: dynamic values go through el.style.setProperty (CSSOM),
  *     which the page CSP (style-src 'self') allows. */
@@ -112,9 +112,10 @@
   });
 
   function svgFrom(markup) {
-    var t = document.createElement("template");
-    t.innerHTML = markup; // static, authored in this file only
-    return t.content.firstElementChild;
+    // Static, authored in this file only. Parsing as an SVG XML document never
+    // executes scripts, and importNode adopts the node into the page document.
+    var parsed = new DOMParser().parseFromString(markup, "image/svg+xml");
+    return document.importNode(parsed.documentElement, true);
   }
 
   function icon(name, cls) {
@@ -735,7 +736,7 @@
   var WS_SILENT_MS = 150000;
 
   function wsUrl() {
-    return (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/hq/ws";
+    return "wss://" + location.host + "/hq/ws";
   }
 
   function connect() {

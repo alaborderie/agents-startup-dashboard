@@ -13,7 +13,6 @@ class Element {
     this.className = "";
     this.style = { setProperty() {} };
     this.classList = { add: name => { this.className += " " + name; } };
-    if (tag === "template") { this.content = { firstElementChild: new Element("svg") }; }
   }
   appendChild(node) { this.children.push(node); return node; }
   replaceChildren(...nodes) { this.children = nodes; }
@@ -36,9 +35,13 @@ function crew() {
     body: new Element("body"),
     getElementById: id => nodes[id],
     createElement: tag => new Element(tag),
-    createTextNode: text => { const node = new Element("#text"); node.textContent = text; return node; }
+    createTextNode: text => { const node = new Element("#text"); node.textContent = text; return node; },
+    importNode: node => node
   };
-  const context = vm.createContext({ document, Node: Element, URL, console });
+  class DOMParser {
+    parseFromString() { return { documentElement: new Element("svg") }; }
+  }
+  const context = vm.createContext({ document, DOMParser, Node: Element, URL, console });
   const script = readFileSync(`${__dirname}/static/hq.js`, "utf8");
   // Expose the closed-over renderer only inside this test; do not add a test API to production.
   const boot = "  var page = document.body";
