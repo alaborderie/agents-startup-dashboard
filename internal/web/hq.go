@@ -128,9 +128,6 @@ func (a *App) hqHeaders(w http.ResponseWriter, r *http.Request) {
 	connect := "'self'"
 	if hostPattern.MatchString(r.Host) {
 		connect += " wss://" + r.Host
-		if r.TLS == nil && r.Header.Get("X-Forwarded-Proto") != "https" {
-			connect += " ws://" + r.Host
-		}
 	}
 	w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self'; "+
 		"style-src 'self'; img-src 'self' data:; connect-src "+connect+"; "+
